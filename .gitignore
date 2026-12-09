@@ -8,3 +8,5 @@ app_backup.py
 .env.*
 !.env.example
 .streamlit/secrets.toml
+
+.env

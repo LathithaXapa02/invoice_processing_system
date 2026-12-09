@@ -1,3 +1,26 @@
+import os
+from pathlib import Path
+
+# Find the .env file in the same folder as app.py
+env_file = Path(__file__).resolve().parent / ".env"
+
+# Read the API key
+if env_file.exists():
+    for line in env_file.read_text(encoding="utf-8-sig").splitlines():
+        line = line.strip()
+
+        if line.startswith("OPENROUTER_API_KEY="):
+            key, value = line.split("=", 1)
+            os.environ["OPENROUTER_API_KEY"] = value.strip().strip('"').strip("'")
+
+# Retrieve the key
+OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
+
+# Check whether it loaded
+if not OPENROUTER_API_KEY:
+    raise ValueError("OpenRouter API key not found in .env")
+
+print("OpenRouter API key loaded successfully!")
 from datetime import datetime
 from html import escape
 import json
