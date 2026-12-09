@@ -103,21 +103,32 @@ def apply_app_styles():
         [data-testid="stSidebar"] [data-testid="stSidebarNav"] {
             padding-top: 1rem;
         }
-        [data-testid="stSidebar"] [data-testid="stSidebarNav"] a {
+        [data-testid="stSidebar"] nav[aria-label="App pages"] a {
             border-radius: 10px;
-            color: #b7b9ca;
+            color: #ffffff;
+            font-size: 0.95rem;
+            font-weight: 600;
             margin: 0.15rem 0.7rem;
             transition: background 150ms ease, color 150ms ease;
         }
-        [data-testid="stSidebar"] [data-testid="stSidebarNav"] a:hover {
+        [data-testid="stSidebar"] nav[aria-label="App pages"] a p {
+            color: #ffffff;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+        [data-testid="stSidebar"] nav[aria-label="App pages"] a span {
+            color: #ffffff;
+        }
+        [data-testid="stSidebar"] nav[aria-label="App pages"] a:hover {
             background: #25253b;
             color: #ffffff;
         }
-        [data-testid="stSidebar"] [data-testid="stSidebarNav"] a[aria-current="page"] {
+        [data-testid="stSidebar"] nav[aria-label="App pages"] a[aria-current="page"] {
             background: #30284f;
             color: #ffffff;
         }
-        [data-testid="stSidebar"] [data-testid="stSidebarNav"] a[aria-current="page"] span {
+        [data-testid="stSidebar"] nav[aria-label="App pages"] a[aria-current="page"] p,
+        [data-testid="stSidebar"] nav[aria-label="App pages"] a[aria-current="page"] span {
             color: #ffffff;
         }
         [data-testid="stSidebar"] hr {
@@ -425,7 +436,8 @@ def apply_app_styles():
         .st-key-process_invoice_button button,
         .st-key-download_original_invoice_button button,
         .st-key-download_raw_ocr_audit_button button,
-        .st-key-download_invoice_history_csv_button button {
+        .st-key-download_invoice_history_csv_button button,
+        .st-key-save_verified_invoice_button button {
             background: #add8e6;
             border-color: #add8e6;
             color: #000000;
@@ -433,7 +445,8 @@ def apply_app_styles():
         .st-key-process_invoice_button button:hover,
         .st-key-download_original_invoice_button button:hover,
         .st-key-download_raw_ocr_audit_button button:hover,
-        .st-key-download_invoice_history_csv_button button:hover {
+        .st-key-download_invoice_history_csv_button button:hover,
+        .st-key-save_verified_invoice_button button:hover {
             background: #9acfe0;
             border-color: #9acfe0;
             color: #000000;
@@ -860,6 +873,7 @@ def review_queue():
                 submitted = st.form_submit_button(
                     "Save verified invoice",
                     type="primary",
+                    key="save_verified_invoice_button",
                     width="stretch",
                 )
 
