@@ -1,26 +1,3 @@
-import os
-from pathlib import Path
-
-# Find the .env file in the same folder as app.py
-env_file = Path(__file__).resolve().parent / ".env"
-
-# Read the API key
-if env_file.exists():
-    for line in env_file.read_text(encoding="utf-8-sig").splitlines():
-        line = line.strip()
-
-        if line.startswith("OPENROUTER_API_KEY="):
-            key, value = line.split("=", 1)
-            os.environ["OPENROUTER_API_KEY"] = value.strip().strip('"').strip("'")
-
-# Retrieve the key
-OPENROUTER_API_KEY = os.getenv("OPENROUTER_API_KEY")
-
-# Check whether it loaded
-if not OPENROUTER_API_KEY:
-    raise ValueError("OpenRouter API key not found in .env")
-
-print("OpenRouter API key loaded successfully!")
 from datetime import datetime
 from html import escape
 import json
@@ -257,14 +234,17 @@ def apply_app_styles():
             background: linear-gradient(112deg, #6746d9 0%, #845de9 62%, #9a76f1 100%);
             border-radius: 18px;
             box-shadow: 0 12px 30px #6849da20;
+            box-sizing: border-box;
             color: #ffffff;
             display: flex;
+            gap: 1.5rem;
             justify-content: space-between;
             margin: 0.3rem 0 1.35rem;
             min-height: 140px;
             overflow: hidden;
-            padding: 1.55rem 1.8rem;
+            padding: 2rem 2.2rem;
             position: relative;
+            width: 100%;
         }
         .welcome-panel:after {
             background: var(--lime);
@@ -281,6 +261,10 @@ def apply_app_styles():
             position: relative;
             z-index: 1;
         }
+        .welcome-copy {
+            flex: 1 1 auto;
+            min-width: 0;
+        }
         .welcome-kicker {
             color: #e1d9ff;
             font-size: 0.78rem;
@@ -290,30 +274,35 @@ def apply_app_styles():
         }
         .welcome-title {
             color: #ffffff;
-            font-size: 1.48rem;
+            font-size: clamp(1.4rem, 2vw, 1.8rem);
             font-weight: 700;
             letter-spacing: -0.035em;
+            overflow-wrap: anywhere;
             margin-top: 0.34rem;
         }
         .welcome-description {
             color: #eee9ff;
             font-size: 0.9rem;
+            line-height: 1.45;
             margin-top: 0.3rem;
         }
         .welcome-meta {
             background: #ffffff1b;
             border: 1px solid #ffffff30;
             border-radius: 14px;
+            box-sizing: border-box;
+            flex: 0 0 auto;
+            max-width: 230px;
             min-width: 150px;
-            padding: 0.85rem 1rem;
+            padding: 1rem 1.15rem;
         }
         .welcome-meta-label {
             color: #e6dfff;
-            font-size: 0.76rem;
+            font-size: 0.7rem;
         }
         .welcome-meta-value {
             color: #ffffff;
-            font-size: 1.6rem;
+            font-size: 1.8rem;
             font-weight: 750;
             line-height: 1.2;
             margin-top: 0.2rem;
@@ -322,8 +311,10 @@ def apply_app_styles():
             background: #ffffff;
             border: 1px solid var(--line);
             border-radius: 15px;
+            box-sizing: border-box;
             box-shadow: 0 4px 14px #20233a08;
             min-height: 122px;
+            overflow-wrap: anywhere;
             padding: 1rem 1.05rem 0.9rem;
         }
         .metric-topline {
@@ -357,13 +348,14 @@ def apply_app_styles():
         }
         .metric-label {
             color: var(--muted);
-            font-size: 0.79rem;
+            font-size: 0.72rem;
             font-weight: 600;
+            line-height: 1.35;
             margin-top: 0.65rem;
         }
         .metric-value {
             color: var(--ink);
-            font-size: 1.55rem;
+            font-size: 1.85rem;
             font-weight: 750;
             letter-spacing: -0.045em;
             line-height: 1.15;
@@ -415,9 +407,10 @@ def apply_app_styles():
                 align-items: flex-start;
                 flex-direction: column;
                 gap: 1rem;
-                padding: 1.3rem;
+                padding: 1.5rem;
             }
             .welcome-meta {
+                flex-basis: auto;
                 min-width: 0;
                 width: 100%;
             }
@@ -540,35 +533,37 @@ def dashboard():
         f"{confidence.mean() * 100:.0f}%" if not confidence.empty else "—"
     )
 
-    st.markdown(
-        f"""
-        <div class="welcome-panel">
-            <div class="welcome-copy">
-                <div class="welcome-kicker">Your finance workspace</div>
-                <div class="welcome-title">From document to verified data.</div>
-                <div class="welcome-description">OCR and AI extraction, with every result ready for human review.</div>
+    with st.container():
+        st.markdown(
+            f"""
+            <div class="welcome-panel">
+                <div class="welcome-copy">
+                    <div class="welcome-kicker">Your finance workspace</div>
+                    <div class="welcome-title">From document to verified data.</div>
+                    <div class="welcome-description">OCR and AI extraction, with every result ready for human review.</div>
+                </div>
+                <div class="welcome-meta">
+                    <div class="welcome-meta-label">Average OCR confidence</div>
+                    <div class="welcome-meta-value">{escape(average_confidence)}</div>
+                </div>
             </div>
-            <div class="welcome-meta">
-                <div class="welcome-meta-label">Average OCR confidence</div>
-                <div class="welcome-meta-value">{escape(average_confidence)}</div>
-            </div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+            """,
+            unsafe_allow_html=True,
+        )
 
-    metric_columns = st.columns(4)
-    metrics = [
-        ("Total invoices", total, "▤", "violet"),
-        ("Awaiting verification", pending, "◷", "lime"),
-        ("Extracted", extracted, "✓", "blue"),
-        ("Approved", approved, "!", "rose"),
-    ]
-    for column, (label, value, icon, tone) in zip(metric_columns, metrics):
-        with column:
-            metric_card(label, value, icon, tone)
+    with st.container():
+        metric_columns = st.columns(4)
+        metrics = [
+            ("Total invoices", total, "▤", "violet"),
+            ("Awaiting verification", pending, "◷", "lime"),
+            ("Extracted", extracted, "✓", "blue"),
+            ("Approved", approved, "!", "rose"),
+        ]
+        for column, (label, value, icon, tone) in zip(metric_columns, metrics):
+            with column:
+                metric_card(label, value, icon, tone)
 
-    st.write("")
+    st.space("medium")
     recent_column, status_column = st.columns([1.55, 1], gap="large")
     with recent_column:
         section_heading("Recent invoices", "Latest extraction and review activity")
