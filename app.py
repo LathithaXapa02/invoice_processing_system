@@ -419,6 +419,28 @@ def apply_app_styles():
         """,
         unsafe_allow_html=True,
     )
+    st.html(
+        """
+        <style>
+        .st-key-process_invoice_button button,
+        .st-key-download_original_invoice_button button,
+        .st-key-download_raw_ocr_audit_button button,
+        .st-key-download_invoice_history_csv_button button {
+            background: #add8e6;
+            border-color: #add8e6;
+            color: #000000;
+        }
+        .st-key-process_invoice_button button:hover,
+        .st-key-download_original_invoice_button button:hover,
+        .st-key-download_raw_ocr_audit_button button:hover,
+        .st-key-download_invoice_history_csv_button button:hover {
+            background: #9acfe0;
+            border-color: #9acfe0;
+            color: #000000;
+        }
+        </style>
+        """
+    )
 
 
 @st.cache_resource
@@ -649,7 +671,11 @@ def upload_invoices():
                 "values are kept blank and flagged for review."
             )
             with st.form("invoice_form"):
-                submitted = st.form_submit_button("Process Invoice", width="stretch")
+                submitted = st.form_submit_button(
+                    "Process Invoice",
+                    key="process_invoice_button",
+                    width="stretch",
+                )
 
     if submitted:
         if uploaded_file is None:
@@ -767,6 +793,7 @@ def review_queue():
                     "Download original invoice",
                     data=file_path.read_bytes(),
                     file_name=Path(record["filename"]).name,
+                    key="download_original_invoice_button",
                     width="stretch",
                 )
 
@@ -872,6 +899,7 @@ def review_queue():
                 data=record["ocr_raw_json"].encode("utf-8"),
                 file_name=f"{selected_id}_ocr.json",
                 mime="application/json",
+                key="download_raw_ocr_audit_button",
                 width="stretch",
             )
             with st.expander("View original OCR text"):
@@ -970,6 +998,7 @@ def invoice_history():
         data=display_df.to_csv(index=False).encode("utf-8"),
         file_name="invoice_history.csv",
         mime="text/csv",
+        key="download_invoice_history_csv_button",
     )
 
 
