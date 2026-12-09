@@ -1,0 +1,31 @@
+{
+  "verified_against": "https://openrouter.ai/api/v1/models",
+  "catalog_checked_at": "2026-12-09",
+  "models": [
+    {
+      "key": "gpt-4o-mini",
+      "name": "GPT-4o Mini",
+      "id": "openai/gpt-4o-mini",
+      "enabled": true
+    },
+    {
+      "key": "claude-3-5-haiku",
+      "name": "Claude 3.5 Haiku",
+      "id": null,
+      "enabled": false,
+      "note": "Not listed in the OpenRouter model catalog when this integration was added. Add a verified model ID here to enable it."
+    },
+    {
+      "key": "gemini-flash",
+      "name": "Gemini Flash (latest)",
+      "id": "~google/gemini-flash-latest",
+      "enabled": true
+    },
+    {
+      "key": "llama-3-3-70b",
+      "name": "Llama 3.3 70B",
+      "id": "meta-llama/llama-3.3-70b-instruct",
+      "enabled": true
+    }
+  ]
+}
