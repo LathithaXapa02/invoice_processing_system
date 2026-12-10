@@ -1,8 +1,3 @@
-<<<<<<< Updated upstream
-=======
-import streamlit as st
-from pathlib import Path
->>>>>>> Stashed changes
 from datetime import datetime
 from html import escape
 import json
@@ -13,14 +8,8 @@ import uuid
 import tempfile
 
 import pandas as pd
-<<<<<<< Updated upstream
 import streamlit as st
 from dotenv import load_dotenv
-=======
-
-from ocr_utils import extract_text_from_invoice
-from ai_extractor import extract_invoice_fields
->>>>>>> Stashed changes
 
 from invoice_processing.database import InvoiceRepository
 from invoice_processing.models import available_models, load_models
@@ -41,7 +30,6 @@ PROJECT_ROOT = Path(__file__).resolve().parent
 load_dotenv(PROJECT_ROOT / ".env")
 
 
-<<<<<<< Updated upstream
 def configured_path(variable: str, default: str) -> Path:
     value = Path(os.getenv(variable, default)).expanduser()
     return value if value.is_absolute() else PROJECT_ROOT / value
@@ -55,54 +43,6 @@ def configured_positive_int(variable: str, default: int) -> int:
     if value <= 0:
         raise ValueError(f"{variable} must be a positive integer.")
     return value
-=======
-
-COLUMNS = [
-    "id",
-    "filename",
-    "uploaded_at",
-    "supplier",
-    "invoice_number",
-    "invoice_date",
-    "currency",
-    "subtotal",
-    "tax_amount",
-    "total_amount",
-    "amount",
-    "status",
-    "notes"
-]
-
-def load_data():
-    if DATA_FILE.exists():
-        df = pd.read_csv(DATA_FILE)
-
-        for column in COLUMNS:
-            if column not in df.columns:
-                df[column] = ""
-
-        # Ensure text columns can store text and comments
-        text_columns = [
-            "id",
-            "filename",
-            "uploaded_at",
-            "supplier",
-            "invoice_number",
-            "invoice_date",
-            "currency",
-            "status",
-            "notes"
-        ]
-
-        for column in text_columns:
-            df[column] = df[column].fillna("").astype(str)
-
-        return df[COLUMNS]
-
-    return pd.DataFrame(columns=COLUMNS)
-def save_data(df):
-    df.to_csv(DATA_FILE, index=False)
->>>>>>> Stashed changes
 
 
 DATA_DIR = PROJECT_ROOT / "data"
@@ -135,8 +75,7 @@ def apply_app_styles():
             --lime: #d7f45b;
         }
 
-<<<<<<< Updated upstream
-        html, body, [class*="css"] {
+ html, body, [class*="css"] {
             font-family: "Segoe UI", "Helvetica Neue", sans-serif;
         }
         [data-testid="stAppViewContainer"] {
@@ -808,207 +747,6 @@ def upload_invoices():
                 )
             st.json(extraction.model_dump(mode="json"))
 
-=======
-def dashboard():
-    st.title("📊 Invoice Dashboard")
-    st.write("Welcome to your Invoice Processing System.")
-
-    df = load_data()
-
-    total = len(df)
-    pending = len(df[df["status"] == "Pending Review"])
-    approved = len(df[df["status"] == "Approved"])
-    rejected = len(df[df["status"] == "Needs Correction"])
-
-    col1, col2, col3, col4 = st.columns(4)
-    col1.metric("Total Invoices", total)
-    col2.metric("Pending Review", pending)
-    col3.metric("Approved", approved)
-    col4.metric("Needs Correction", rejected)
-
-    st.divider()
-    st.subheader("Recent Invoices")
-
-    if df.empty:
-        st.info("No invoices have been uploaded yet. Go to Upload Invoices to get started.")
-    else:
-        st.dataframe(
-            df.sort_values("uploaded_at", ascending=False).head(10),
-            use_container_width=True,
-            hide_index=True
-        )
-
-# --------------------------------------------------
-# PAGE 2: UPLOAD INVOICES
-# --------------------------------------------------
-
-
-def upload_invoices():
-    st.title("📤 Upload Invoices")
-    st.write("Upload an invoice and extract its details using AI.")
-
-    uploaded_file = st.file_uploader(
-        "Choose an invoice file",
-        type=["pdf", "png", "jpg", "jpeg"]
-    )
-
-    if uploaded_file is None:
-        return
-
-    import hashlib
-
-    file_bytes = uploaded_file.getvalue()
-    file_signature = hashlib.sha256(file_bytes).hexdigest()
-
-    if st.session_state.get("file_signature") != file_signature:
-        st.session_state["file_signature"] = file_signature
-        st.session_state.pop("invoice_data", None)
-
-    if st.button("Extract Invoice Details with AI"):
-        try:
-            with st.spinner("Reading invoice and extracting details..."):
-                safe_name = Path(uploaded_file.name).name
-                temp_name = f"temp_{uuid.uuid4().hex}_{safe_name}"
-                temp_path = UPLOAD_DIR / temp_name
-
-                try:
-                    temp_path.write_bytes(file_bytes)
-                    invoice_text = extract_text_from_invoice(temp_path)
-                finally:
-                    temp_path.unlink(missing_ok=True)
-
-                if not invoice_text or not invoice_text.strip():
-                    st.error("No text could be extracted from this invoice.")
-                    return
-
-                invoice_data = extract_invoice_fields(invoice_text)
-                st.session_state["invoice_data"] = invoice_data
-
-            st.success("Invoice details extracted successfully!")
-
-        except Exception as error:
-            st.error(f"Invoice extraction failed: {error}")
-            return
-
-    invoice_data = st.session_state.get("invoice_data")
-
-    if invoice_data is None:
-        st.info("Click the button above to extract invoice details.")
-        return
-
-    st.subheader("Review Extracted Invoice Details")
-    st.write("Check the information and correct any mistakes before saving.")
-
-    with st.form("invoice_form"):
-        supplier = st.text_input(
-            "Supplier name",
-            value=str(invoice_data.get("supplier_name") or "")
-        )
-
-        invoice_number = st.text_input(
-            "Invoice number",
-            value=str(invoice_data.get("invoice_number") or "")
-        )
-
-        invoice_date = st.text_input(
-            "Invoice date",
-            value=str(invoice_data.get("invoice_date") or "")
-        )
-
-        currency = st.text_input(
-            "Currency",
-            value=str(invoice_data.get("currency") or "")
-        )
-
-        subtotal = st.number_input(
-            "Subtotal",
-            min_value=0.0,
-            value=float(invoice_data.get("subtotal") or 0),
-            step=100.0
-        )
-
-        tax_amount = st.number_input(
-            "VAT / Tax amount",
-            min_value=0.0,
-            value=float(invoice_data.get("tax_amount") or 0),
-            step=100.0
-        )
-
-        total_amount = st.number_input(
-            "Total amount",
-            min_value=0.0,
-            value=float(invoice_data.get("total_amount") or 0),
-            step=100.0
-        )
-
-        notes = st.text_area("Additional notes")
-
-        submitted = st.form_submit_button("Save Invoice for Review")
-
-    if submitted:
-        if not supplier.strip() or not invoice_number.strip():
-            st.error("Supplier name and invoice number are required.")
-
-        elif not invoice_date.strip() or not currency.strip():
-            st.error("Invoice date and currency are required.")
-
-        elif subtotal <= 0 or total_amount <= 0:
-            st.error("Subtotal and total amount must be greater than zero.")
-
-        else:
-            corrected_data = {
-                "supplier_name": supplier.strip(),
-                "invoice_number": invoice_number.strip(),
-                "invoice_date": invoice_date.strip(),
-                "currency": currency.strip().upper(),
-                "subtotal": subtotal,
-                "tax_amount": tax_amount,
-                "total_amount": total_amount
-            }
-
-            safe_name = Path(uploaded_file.name).name
-            stored_name = f"{uuid.uuid4().hex[:8]}_{safe_name}"
-            file_path = UPLOAD_DIR / stored_name
-            file_path.write_bytes(file_bytes)
-
-            add_invoice(stored_name, corrected_data, notes.strip())
-
-            st.session_state.pop("invoice_data", None)
-            st.session_state.pop("file_signature", None)
-
-            st.success("Invoice saved successfully!")
-            st.info("The invoice has been added to the Review Queue.")
-
-def add_invoice(filename, invoice_data, notes):
-    df = load_data()
-
-    new_invoice = {
-        "id": str(uuid.uuid4())[:8],
-        "filename": filename,
-        "uploaded_at": datetime.now().strftime("%Y-%m-%d %H:%M"),
-        "supplier": invoice_data.get("supplier_name") or "",
-        "invoice_number": invoice_data.get("invoice_number") or "",
-        "invoice_date": invoice_data.get("invoice_date") or "",
-        "currency": invoice_data.get("currency") or "",
-        "subtotal": invoice_data.get("subtotal"),
-        "tax_amount": invoice_data.get("tax_amount"),
-        "total_amount": invoice_data.get("total_amount"),
-        "amount": invoice_data.get("total_amount") or 0,
-        "status": "Pending Review",
-        "notes": notes
-    }
-
-    df = pd.concat(
-        [df, pd.DataFrame([new_invoice])],
-        ignore_index=True
-    )
-
-    save_data(df)
-
-# --------------------------------------------------
-# PAGE 3: REVIEW QUEUE
-# --------------------------------------------------
->>>>>>> Stashed changes
 
 def review_queue():
     page_header(
