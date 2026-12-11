@@ -80,7 +80,7 @@ def apply_app_styles():
             font-family: "Segoe UI", "Helvetica Neue", sans-serif;
         }
         [data-testid="stAppViewContainer"] {
-            background: #f6f7fb;
+            background: #F8FAFC;
             color: var(--ink);
         }
         [data-testid="stHeader"] {
@@ -220,6 +220,19 @@ def apply_app_styles():
         }
         .page-heading {
             margin: 0.15rem 0 1.65rem;
+        }
+        [data-testid="stButton"] button {
+            min-height: 2.7rem;
+        }
+        [data-testid="stButton"]:has(button[kind="primary"]) button {
+            min-height: 3.5rem;
+            padding: 0.8rem 1.35rem;
+            font-size: 1rem;
+            white-space: nowrap;
+        }
+        .st-key-dashboard_upload_invoice button,
+        .st-key-dashboard_upload_invoice button * {
+            color: #ffffff !important;
         }
         .page-eyebrow {
             color: var(--violet);
@@ -551,10 +564,24 @@ def invoice_table(df):
 
 
 def dashboard():
-    page_header(
-        "Invoice Dashboard",
-        "A clear view of extraction activity and what needs attention.",
+    header_left, header_right = st.columns(
+        [4, 1],
+        gap="medium",
+        vertical_alignment="bottom",
     )
+    with header_left:
+        page_header(
+            "Invoice Dashboard",
+            "A clear view of extraction activity and what needs attention.",
+        )
+    with header_right:
+        if st.button(
+            "＋ Upload Invoice",
+            type="primary",
+            key="dashboard_upload_invoice",
+            width="stretch",
+        ):
+            st.switch_page(UPLOAD_PAGE)
     df = REPOSITORY.list_invoices()
 
     total = len(df)
@@ -1118,9 +1145,11 @@ def reports():
 
 apply_app_styles()
 
+UPLOAD_PAGE = st.Page(upload_invoices, title="Upload Invoices", icon="📤")
+
 pages = [
     st.Page(dashboard, title="Dashboard", icon="📊", default=True),
-    st.Page(upload_invoices, title="Upload Invoices", icon="📤"),
+    UPLOAD_PAGE,
     st.Page(review_queue, title="Review Queue", icon="🔎"),
     st.Page(invoice_history, title="Invoice History", icon="📚"),
     st.Page(reports, title="Reports", icon="📈"),
