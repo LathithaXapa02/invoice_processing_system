@@ -631,15 +631,37 @@ def dashboard():
     recent_column, status_column = st.columns([1.55, 1], gap="large")
     with recent_column:
         section_heading("Recent invoices", "Latest extraction and review activity")
+        search_query = st.text_input(
+            "Search recent invoices",
+            placeholder="Search supplier, invoice number or status",
+            label_visibility="collapsed",
+            key="dashboard_recent_invoice_search",
+        )
         if df.empty:
             st.markdown(
                 '<div class="empty-state">No invoices yet. Upload your first invoice to start tracking activity.</div>',
                 unsafe_allow_html=True,
             )
         else:
-            invoice_table(
-                df.sort_values("uploaded_at", ascending=False).head(8)
-            )
+            recent_invoices = df.sort_values("uploaded_at", ascending=False)
+            if search_query.strip():
+                searchable_columns = ["supplier", "invoice_number", "status"]
+                matches = recent_invoices[searchable_columns].fillna("").apply(
+                    lambda column: column.str.contains(
+                        search_query.strip(),
+                        case=False,
+                        regex=False,
+                    )
+                )
+                recent_invoices = recent_invoices[matches.any(axis=1)]
+
+            if recent_invoices.empty:
+                st.markdown(
+                    '<div class="empty-state">No recent invoices match your search.</div>',
+                    unsafe_allow_html=True,
+                )
+            else:
+                invoice_table(recent_invoices.head(8))
 
     with status_column:
         section_heading("Status overview", "Invoices by processing stage")
