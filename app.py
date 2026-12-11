@@ -664,20 +664,13 @@ def dashboard():
                 invoice_table(recent_invoices.head(8))
 
     with status_column:
-        section_heading("Status overview", "Invoices by processing stage")
-        status_counts = (
-            df["status"]
-            .value_counts()
-            .reindex(
-                [
-                    "Processing",
-                    "Pending Review",
-                    "Approved",
-                    "Needs Correction",
-                    "Rejected",
-                ],
-                fill_value=0,
-            )
+        section_heading("Status overview", "Extracted, pending and approved invoices")
+        status_counts = pd.Series(
+            {
+                "Extracted": extracted,
+                "Pending": pending,
+                "Approved": approved,
+            }
         )
         st.bar_chart(status_counts, color="#7251e8")
 
