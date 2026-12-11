@@ -75,7 +75,8 @@ def apply_app_styles():
             --lime: #d7f45b;
         }
 
- html, body, [class*="css"] {
+<<<<<<< Updated upstream
+        html, body, [class*="css"] {
             font-family: "Segoe UI", "Helvetica Neue", sans-serif;
         }
         [data-testid="stAppViewContainer"] {
